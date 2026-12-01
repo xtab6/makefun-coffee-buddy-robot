@@ -120,6 +120,16 @@ def main():
     with open(out_path, "rb") as handle:
         written = handle.read()
 
+    written_size = os.path.getsize(out_path)
+    if written_size != len(data):
+        print("error: output size on disk %d != source size %d"
+              % (written_size, len(data)), file=sys.stderr)
+        return 1
+    if written[:8] != data[:8]:
+        print("error: output header does not match the shipped image",
+              file=sys.stderr)
+        return 1
+
     written_sha256 = hashlib.sha256(written).hexdigest()
     if written_sha256 != source_sha256:
         print("error: output sha256 %s != source sha256 %s"
